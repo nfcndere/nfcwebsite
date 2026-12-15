@@ -42,11 +42,12 @@ function StandingsSkeleton() {
 export default function ClassementPage() {
   const { data, status, error, retry, updatedAt } = useClubOverview();
   const nfc = data?.nfc;
+  const standings = data?.standings ?? [];
 
   return (
     <div className="space-y-8 bg-[color:var(--nfc-bg)] pb-16 pt-8 text-[color:var(--nfc-text)]">
       <section className="mx-auto max-w-7xl space-y-5 px-3 sm:px-6 lg:px-8">
-        <SectionTag label={`Classement général${data?.season ? ` · Saison ${data.season.label}` : ''}`} />
+        <SectionTag label={`Classement général · Journée 2${data?.season ? ` · Saison ${data.season.label}` : ''}`} />
         <DataState
           status={status}
           error={error}
@@ -68,20 +69,28 @@ export default function ClassementPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-50">
-                    <tr className="border-l-4 border-[#008751] bg-[#008751]/10 font-bold">
-                      <td className="p-3 text-center">{getOrdinalFr(nfc.rank)}</td>
-                      <td className="p-3">{nfc.teamName}</td>
-                      <td className="p-3 text-center">{nfc.played}</td><td className="p-3 text-center">{nfc.won}</td>
-                      <td className="p-3 text-center">{nfc.drawn}</td><td className="p-3 text-center">{nfc.lost}</td>
-                      <td className="hidden p-3 text-center sm:table-cell">{nfc.goalsFor}</td><td className="hidden p-3 text-center sm:table-cell">{nfc.goalsAgainst}</td>
-                      <td className="p-3 text-center">{getGoalDifferenceLabel(nfc.goalDifference)}</td><td className="p-3 text-center">{nfc.points}</td>
-                    </tr>
-                    <EmptyPlaceholders />
+                    {standings.map((row) => {
+                      const isNfc = row.teamName === 'Ngaoundéré FC';
+                      return (
+                        <tr key={row.position} className={isNfc ? 'border-l-4 border-[#008751] bg-[#008751]/10 font-bold' : ''}>
+                          <td className="p-3 text-center">{getOrdinalFr(row.position)}</td>
+                          <td className="p-3">{row.teamName}</td>
+                          <td className="p-3 text-center">{row.played ?? '-'}</td>
+                          <td className="p-3 text-center">{row.won ?? '-'}</td>
+                          <td className="p-3 text-center">{row.drawn ?? '-'}</td>
+                          <td className="p-3 text-center">{row.lost ?? '-'}</td>
+                          <td className="hidden p-3 text-center sm:table-cell">{row.goalsFor ?? '-'}</td>
+                          <td className="hidden p-3 text-center sm:table-cell">{row.goalsAgainst ?? '-'}</td>
+                          <td className="p-3 text-center">{row.goalDifference == null ? '-' : getGoalDifferenceLabel(row.goalDifference)}</td>
+                          <td className="p-3 text-center">{row.points}</td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
               <p className="text-sm text-gray-600">
-                Statistiques du NFC mises à jour par le club. Le classement complet de la ligue sera bientôt disponible.
+                Classement après la Journée 2 : le NFC est premier avec 6 points. Les autres résultats de la journée n’étant pas communiqués, les équipes concernées restent sur les données de référence de la Journée 1.
               </p>
             </>
           ) : (

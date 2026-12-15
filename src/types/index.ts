@@ -56,6 +56,8 @@ export interface MatchItem {
   status: 'PROGRAMME' | 'EN_COURS' | 'TERMINE' | 'REPORTE' | 'ANNULE';
   matchDay?: number;
   summary?: string;
+  timeKnown?: boolean;
+  isBye?: boolean;
 }
 
 // ===================================
@@ -77,6 +79,19 @@ export interface StandingItem {
   goalDifference: number;
   points: number;
   form?: string | null;
+}
+
+export interface LeagueStandingRow {
+  position: number;
+  teamName: string;
+  played: number | null;
+  won: number | null;
+  drawn: number | null;
+  lost: number | null;
+  goalsFor: number | null;
+  goalsAgainst: number | null;
+  goalDifference: number | null;
+  points: number;
 }
 
 // ===================================

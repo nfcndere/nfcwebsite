@@ -47,9 +47,10 @@ export default function NextMatchBanner() {
   }
   const dateLabel = new Intl.DateTimeFormat('fr-FR', {
     dateStyle: 'full',
-    timeStyle: 'short',
+    ...(match.timeKnown === false ? {} : { timeStyle: 'short' as const }),
     timeZone: 'Africa/Douala',
   }).format(matchDate);
+  const displayDateLabel = match.timeKnown === false ? `${dateLabel} · 14H` : dateLabel;
 
   return (
     <section className="mx-auto max-w-7xl px-3 sm:px-4 md:px-6 lg:px-8">
@@ -76,7 +77,7 @@ export default function NextMatchBanner() {
             <div className="flex items-center justify-center gap-1.5 sm:justify-start">
               <Clock className="h-3.5 w-3.5 text-[#008751] shrink-0" />
               <span className="font-display text-xs sm:text-sm font-extrabold uppercase tracking-wide text-[#0c130e] line-clamp-2">
-                {dateLabel}
+                {displayDateLabel}
               </span>
             </div>
             <span className="block text-[10px] font-display uppercase tracking-wider text-gray-500">

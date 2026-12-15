@@ -12,6 +12,7 @@ import { useClubOverview } from '@/components/providers/ClubOverviewProvider';
 import { getGoalDifferenceLabel, getOrdinalFr } from '@/lib/match-state';
 import { DataState } from '@/components/ui/DataState';
 import { getWhatsAppNumber } from '@/lib/public-links';
+import Reveal from '@/components/ui/Reveal';
 
 function HomeStandingsSkeleton() {
   return (
@@ -92,7 +93,7 @@ export default function HomePage() {
         <div className="absolute inset-0 z-0">
           <img
             src="/cover man pic.jpg"
-            alt="Stade Municipal de Ngaoundéré"
+            alt="Stade Ndoumbé Oumar de Ngaoundéré"
             className="w-full h-full object-cover opacity-35"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[color:var(--nfc-dark)] via-[color:var(--nfc-dark)]/80 to-transparent" />
@@ -104,7 +105,7 @@ export default function HomePage() {
             {/* Tag */}
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[color:var(--nfc-yellow)] text-[color:var(--nfc-dark)] text-xs font-bold font-display uppercase animate-fade-in-up">
               <span className="w-1.5 h-1.5 rounded-full bg-[color:var(--nfc-dark)] inline-block" />
-              <span>ÉQUIPE PRO • LIGUE RÉGIONALE DE L&apos;ADAMAOUA</span>
+              <span>ÉQUIPE PRO • SUPER LIGUE RÉGIONALE ADAMAOUA</span>
             </div>
 
             {/* Main Title */}
@@ -115,7 +116,7 @@ export default function HomePage() {
 
             {/* Subtitle */}
             <p className="text-gray-300 text-sm sm:text-base leading-relaxed font-normal max-w-2xl">
-              Un lancement de saison en feu pour conquérir le championnat régional cette année et viser l&apos;Élite 2 camerounaise.
+              Après la victoire 2-0 face aux Girondins ATH, le NFC poursuit sa saison avec ambition vers l&apos;Élite 2 camerounaise.
             </p>
 
             {/* Buttons */}
@@ -129,20 +130,25 @@ export default function HomePage() {
         </div>
       </section>
 
-      <div className="relative z-30 -mt-8 sm:-mt-12">
+      <Reveal className="relative z-30 -mt-8 sm:-mt-12">
         <NextMatchBanner />
-      </div>
-      <StatsBar />
+      </Reveal>
+      <Reveal delay={80}>
+        <StatsBar />
+      </Reveal>
 
       {/* 3. ACTUALITÉS OFFICIELLES SECTION */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionTag label="Dernières actualités" className="mb-8" />
-        <NewsGrid />
-      </section>
+      <Reveal>
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <SectionTag label="Dernières actualités" className="mb-8" />
+          <NewsGrid />
+        </section>
+      </Reveal>
 
       {/* 5. CLASSEMENT & DYNAMIQUE SECTION */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionTag label="Classement & dynamique" className="mb-8" />
+      <Reveal>
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <SectionTag label="Classement & dynamique" className="mb-8" />
         <DataState
           status={overview.status}
           error={overview.error}
@@ -199,9 +205,11 @@ export default function HomePage() {
             <p role="status" className="rounded-xl bg-white p-6 text-center text-sm text-gray-600">Les statistiques du NFC pour cette saison seront publiées prochainement.</p>
           )}
         </DataState>
-      </section>
+        </section>
+      </Reveal>
 
       {/* 6. CENTRE DE FORMATION & ACADÉMIE GREEN BANNER */}
+      <Reveal>
       <section className="max-w-9xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-[color:var(--nfc-green)] text-white p-8 sm:p-12 shadow-lg relative overflow-hidden">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
@@ -241,6 +249,7 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      </Reveal>
 
       {/* 7. NEWSLETTER & PARTENAIRES */}
       <section className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">

@@ -1,19 +1,21 @@
 'use client';
 
 import { createContext, useContext, type ReactNode } from 'react';
-import type { MatchItem, StandingItem } from '@/types';
+import type { LeagueStandingRow, MatchItem, StaffMember, StandingItem } from '@/types';
 import { MOCK_UPDATED_AT, mockClubOverview } from '@/lib/mock-data';
 import type { ResourceStatus } from '@/lib/use-local-resource';
 
 type StandingResponse = {
   season: { id: string; label: string } | null;
   nfc: (StandingItem & { rank: number }) | null;
+  standings: LeagueStandingRow[];
 };
 
 type ClubExtras = {
   nextMatch: MatchItem | null;
   liveMatch: MatchItem | null;
   settings: Record<string, string>;
+  technicalStaff: StaffMember[];
 };
 
 type ClubOverview = StandingResponse & ClubExtras;

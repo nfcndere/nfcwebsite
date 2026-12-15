@@ -11,6 +11,7 @@ import { DataState } from '@/components/ui/DataState';
 import { getMatchState } from '@/lib/match-state';
 import { useClubOverview } from '@/components/providers/ClubOverviewProvider';
 import { getWhatsAppNumber } from '@/lib/public-links';
+import Reveal from '@/components/ui/Reveal';
 
 function MatchCard({
   match,
@@ -30,103 +31,60 @@ function MatchCard({
   const formattedDate = dateObj
     .toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Douala' })
     .toUpperCase();
-  const formattedTime = dateObj.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Douala' });
+  const formattedTime = match.timeKnown === false
+    ? '14H'
+    : dateObj.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Douala' });
 
-  // Extrait la compétition et la journée
-  const parts = (match.competition || '').split('-');
-  const competitionTitle = parts[0]?.trim().toUpperCase() || 'COMPÉTITION NON COMMUNIQUÉE';
-  const matchDayText = parts[1]?.trim().toUpperCase() || '';
+  const parts = (match.competition || '').split('·').map((part) => part.trim());
+  const competitionTitle = parts[0]?.toUpperCase() || 'COMPÉTITION NON COMMUNIQUÉE';
+  const matchDayText = parts.at(-1)?.toUpperCase() || '';
 
   return (
-    <div className="bg-white border-y-2 border-y-[color:var(--nfc-yellow)] border-x border-gray-100 shadow-sm hover:shadow-md transition-all duration-300 rounded-xl overflow-hidden mb-4">
-      {/* Date Header Centré */}
-      <div className="pt-3 pb-1 text-center border-b border-gray-50 bg-[#fafafa]/60">
-        <span className="font-display font-extrabold text-[11px] sm:text-xs text-gray-700 tracking-wider">
-          {formattedDate}
-        </span>
+    <div className="mb-4 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md">
+      <div className="flex flex-col gap-2 border-b border-gray-100 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <p className="truncate font-display text-xs font-extrabold uppercase tracking-wide text-gray-900">{competitionTitle}</p>
+          <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-[#008751]">{matchDayText}</p>
+        </div>
+        <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-gray-500">{formattedDate}</span>
       </div>
 
-      {/* Main Bar Content */}
-      <div className="p-4 sm:p-5 flex flex-col lg:flex-row items-center justify-between gap-4 sm:gap-6">
-        
-        {/* Left Column: Competition & Journée */}
-        <div className="flex flex-col items-center lg:items-start text-center lg:text-left shrink-0 lg:w-1/4">
-          <span className="font-display font-extrabold text-xs text-gray-900 tracking-wide uppercase">
-            {competitionTitle}
-          </span>
-          <span className="font-display text-xs font-bold text-[#008751] underline underline-offset-4 decoration-2 mt-0.5 cursor-pointer hover:text-[#00623b]">
-            {matchDayText}
-          </span>
-        </div>
-
-        {/* Center Column: Teams + Time Pill + Stadium */}
-        <div className="flex flex-col items-center flex-grow w-full lg:w-2/4">
-          <div className="flex items-center justify-center gap-2 sm:gap-4 w-full">
-            {/* Home Team */}
-            <div className="flex items-center justify-end gap-2.5 w-5/12 text-right">
-              <span className="font-display font-extrabold text-xs sm:text-sm text-gray-900 uppercase tracking-tight truncate">
-                {match.homeTeam}
-              </span>
-              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#008751]/10 border border-[#008751]/20 flex items-center justify-center shrink-0 shadow-xs">
-                {match.homeLogo ? (
-                  <img src={match.homeLogo} alt={match.homeTeam} className="w-6 h-6 object-contain" />
-                ) : (
-                  <Shield className="w-4 h-4 sm:w-5 sm:h-5 text-[#008751]" />
-                )}
-              </div>
-            </div>
-
-            {/* Time / Score Pill */}
-            <div className="bg-[color:var(--nfc-yellow)] text-[#0c130e] font-display font-extrabold text-sm sm:text-lg px-4 sm:px-6 py-2 sm:py-2.5 rounded-2xl shadow-sm shrink-0 flex items-center justify-center min-w-[85px] sm:min-w-[105px] border border-amber-300">
-              {isFinished ? (
-                <span>{match.homeScore} - {match.awayScore}</span>
-              ) : (
-                <span>{formattedTime}</span>
-              )}
-            </div>
-
-            {/* Away Team */}
-            <div className="flex items-center justify-start gap-2.5 w-5/12 text-left">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center shrink-0 shadow-xs">
-                {match.awayLogo ? (
-                  <img src={match.awayLogo} alt={match.awayTeam} className="w-6 h-6 object-contain" />
-                ) : (
-                  <Shield className="w-4 h-4 sm:w-5 sm:h-5 text-gray-500" />
-                )}
-              </div>
-              <span className="font-display font-extrabold text-xs sm:text-sm text-gray-900 uppercase tracking-tight truncate">
-                {match.awayTeam}
-              </span>
-            </div>
-          </div>
-
-          {/* Sub Info (Stadium & Channel/Ligue) */}
-          <div className="mt-2 text-center">
-            <span className="text-[10px] font-display font-bold uppercase text-gray-400 tracking-wider">
-              {match.stadium || 'Stade non communiqué'}
-            </span>
+      <div className="flex items-center justify-center gap-3 px-4 py-5 sm:gap-5">
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-2 text-right">
+          <span className="truncate font-display text-xs font-extrabold uppercase text-gray-900 sm:text-sm">{match.homeTeam}</span>
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#008751]/10">
+            {match.homeLogo ? <img src={match.homeLogo} alt="" className="h-6 w-6 object-contain" /> : <Shield className="h-4 w-4 text-[#008751]" />}
           </div>
         </div>
 
-        {/* Right Column: CTA Action */}
-        <div className="flex items-center justify-center lg:justify-end shrink-0 lg:w-1/4 mt-2 lg:mt-0">
-          {matchState === 'UPCOMING' && ticketingAvailable ? (
-            <button
-              onClick={() => onTicket(match)}
-              className="font-display font-extrabold text-xs text-[#008751] uppercase tracking-wider underline underline-offset-4 decoration-2 hover:text-[#005c37] transition-colors py-1 px-2"
-            >
-              ACHETER UNE PLACE
-            </button>
-          ) : isFinished && (match.homeScore !== null && match.homeScore !== undefined) && (match.awayScore !== null && match.awayScore !== undefined) ? (
-            <button
-              onClick={() => onResume(match)}
-              className="font-display font-extrabold text-xs text-[#0c130e] uppercase tracking-wider underline underline-offset-4 decoration-2 hover:text-[#008751] transition-colors py-1 px-2"
-            >
-              RÉSUMÉ DU MATCH
-            </button>
-          ) : null}
+        <div className="flex min-w-[76px] items-center justify-center rounded-lg bg-[color:var(--nfc-yellow)] px-3 py-2 text-center font-display text-sm font-extrabold text-[#0c130e] sm:min-w-[88px] sm:text-lg">
+          {match.isBye ? 'EXEMPT' : isFinished && match.homeScore == null && match.awayScore == null
+            ? <span className="text-[10px]">RÉSULTAT EN ATTENTE</span>
+            : isFinished ? `${match.homeScore} - ${match.awayScore}` : formattedTime}
         </div>
 
+        <div className="flex min-w-0 flex-1 items-center gap-2 text-left">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-100">
+            {match.awayLogo ? <img src={match.awayLogo} alt="" className="h-6 w-6 object-contain" /> : <Shield className="h-4 w-4 text-gray-500" />}
+          </div>
+          <span className="truncate font-display text-xs font-extrabold uppercase text-gray-900 sm:text-sm">{match.awayTeam}</span>
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-2 border-t border-gray-100 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-gray-500">
+          <MapPin className="h-3.5 w-3.5 text-[#008751]" />
+          {match.stadium || 'Stade non communiqué'}
+        </span>
+        {matchState === 'UPCOMING' && ticketingAvailable ? (
+          <button onClick={() => onTicket(match)} className="text-left text-[10px] font-extrabold uppercase tracking-wider text-[#008751] hover:text-[#005c37] sm:text-right">
+            Acheter une place
+          </button>
+        ) : isFinished && match.homeScore != null && match.awayScore != null ? (
+          <button onClick={() => onResume(match)} className="text-left text-[10px] font-extrabold uppercase tracking-wider text-gray-700 hover:text-[#008751] sm:text-right">
+            Résumé du match
+          </button>
+        ) : null}
       </div>
     </div>
   );
@@ -215,14 +173,15 @@ export default function CalendrierPage() {
           >
             {filteredMatches.length > 0 ? (
               <div className="space-y-2.5 sm:space-y-3">
-                {filteredMatches.map((match) => (
-                  <MatchCard
-                    key={match.id}
-                    match={match}
-                    ticketingAvailable={Boolean(whatsappBilletterie)}
-                    onTicket={(m) => { setSelectedMatch(m); setIsTicketModalOpen(true); }}
-                    onResume={(m) => { setSelectedMatch(m); setIsResumeModalOpen(true); }}
-                  />
+                {filteredMatches.map((match, index) => (
+                  <Reveal key={match.id} delay={(index % 4) * 70}>
+                    <MatchCard
+                      match={match}
+                      ticketingAvailable={Boolean(whatsappBilletterie)}
+                      onTicket={(m) => { setSelectedMatch(m); setIsTicketModalOpen(true); }}
+                      onResume={(m) => { setSelectedMatch(m); setIsResumeModalOpen(true); }}
+                    />
+                  </Reveal>
                 ))}
               </div>
             ) : <p role="status" className="py-6 text-center text-sm text-gray-600">Aucun match dans cette catégorie.</p>}

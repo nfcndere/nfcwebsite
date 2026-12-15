@@ -19,7 +19,9 @@ export const PlayerDetail: React.FC<Props> = ({ player }) => {
             <img src={photoUrl} alt={`${player.firstName} ${player.lastName}`} className="w-full h-full object-cover" />
           </div>
           <div className="mt-4 text-center">
-            <div className="text-2xl font-display font-extrabold">#{player.number} {player.firstName} {player.lastName}</div>
+            <div className="text-2xl font-display font-extrabold">
+              {player.number != null ? `#${player.number} ` : ''}{player.firstName} {player.lastName}
+            </div>
             {player.position && <div className="text-sm text-gray-500 uppercase mt-1">{player.position}</div>}
           </div>
         </div>

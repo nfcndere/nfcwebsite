@@ -43,7 +43,7 @@ const NAV_ITEMS: NavItem[] = [
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 const linkClass = (isActive: boolean) =>
-  `inline-flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-display font-semibold rounded-lg transition-all duration-200 whitespace-nowrap shrink-0 ${
+  `nav-active-line inline-flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-display font-semibold rounded-lg transition-all duration-200 whitespace-nowrap shrink-0 ${
     isActive
       ? 'text-[color:var(--nfc-green)] bg-[color:var(--nfc-green)]/8'
       : 'text-gray-700 hover:text-[color:var(--nfc-green)] hover:bg-gray-50'
@@ -68,7 +68,8 @@ export const Navbar = () => {
 
   // Close on route change
   useEffect(() => {
-    handleClose();
+    setIsOpen(false);
+    setClosing(false);
     setOpenDropdown(null);
   }, [pathname]);
 
@@ -80,8 +81,19 @@ export const Navbar = () => {
 
   const isActive = (href: string) => {
     if (!pathname) return false;
-    return href === '/' ? pathname === '/' : pathname.startsWith(href);
+    const routeMatches =
+      href === '/calendrier'
+        ? [href, '/match']
+        : href === '/effectif'
+          ? [href, '/player']
+          : [href];
+    return routeMatches.some((route) =>
+      route === '/' ? pathname === '/' : pathname === route || pathname.startsWith(`${route}/`),
+    );
   };
+
+  const isItemActive = (item: NavItem) =>
+    isActive(item.href) || item.children?.some((child) => isActive(child.href)) || false;
 
   // Animated close
   const handleClose = useCallback(() => {
@@ -122,12 +134,17 @@ export const Navbar = () => {
               <strong className="text-white">{clubData.nextMatch.homeTeam} vs {clubData.nextMatch.awayTeam}</strong>
             </span>
             <span className="text-gray-400 hidden md:block font-mono shrink-0">
-              {new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Douala' }).format(new Date(clubData.nextMatch.date))}
+              {new Intl.DateTimeFormat('fr-FR', {
+                dateStyle: 'medium',
+                ...(clubData.nextMatch.timeKnown === false ? {} : { timeStyle: 'short' as const }),
+                timeZone: 'Africa/Douala',
+              }).format(new Date(clubData.nextMatch.date))}
+              {clubData.nextMatch.timeKnown === false ? ' · 14H' : ''}
             </span>
           </div>
           <Link href="/calendrier" className="text-[color:var(--nfc-yellow)] font-bold hover:text-white transition-colors shrink-0 flex items-center gap-1.5 text-[9px] tracking-widest uppercase">
             <span className="w-1.5 h-1.5 rounded-full bg-[color:var(--nfc-yellow)] animate-pulse shrink-0" />
-            RÉSERVER →
+            CALENDRIER →
           </Link>
         </div>
       </div>}
@@ -194,10 +211,10 @@ export const Navbar = () => {
           {/* Desktop nav links */}
           <nav className="flex flex-1 items-center justify-center gap-0.5">
             {NAV_ITEMS.map((item) => {
-              const active = isActive(item.href);
+              const active = isItemActive(item);
               if (!item.children) {
                 return (
-                  <Link key={item.href} href={item.href} className={linkClass(active)}>
+                  <Link key={item.href} href={item.href} className={linkClass(active)} aria-current={active ? 'page' : undefined}>
                     {item.label}
                   </Link>
                 );
@@ -214,6 +231,7 @@ export const Navbar = () => {
                     type="button"
                     onClick={() => toggleDropdown(item.label)}
                     aria-expanded={open}
+                    aria-current={active ? 'page' : undefined}
                     className={linkClass(active)}
                   >
                     <span>{item.label}</span>
@@ -222,12 +240,24 @@ export const Navbar = () => {
                   {/* Dropdown panel */}
                   <div className={`absolute left-0 top-full z-[60] pt-2 transition-all duration-150 ${open ? 'opacity-100 visible translate-y-0' : 'opacity-0 invisible -translate-y-1 pointer-events-none'} group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:pointer-events-auto`}>
                     <div className="w-52 bg-white rounded-xl shadow-xl ring-1 ring-black/5 overflow-hidden py-1">
-                      {item.children.map((child) => (
-                        <Link key={child.href} href={child.href} className="flex items-center gap-2.5 px-4 py-2.5 text-[12px] font-display text-gray-700 hover:bg-[#008751]/5 hover:text-[#008751] transition-colors">
-                          {child.icon && <child.icon className="w-3.5 h-3.5 shrink-0 text-[#008751]/60" />}
-                          {child.label}
-                        </Link>
-                      ))}
+                      {item.children.map((child) => {
+                        const childActive = isActive(child.href);
+                        return (
+                          <Link
+                            key={child.href}
+                            href={child.href}
+                            aria-current={childActive ? 'page' : undefined}
+                            className={`flex items-center gap-2.5 px-4 py-2.5 text-[12px] font-display transition-colors ${
+                              childActive
+                                ? 'bg-[#008751]/10 font-bold text-[#008751]'
+                                : 'text-gray-700 hover:bg-[#008751]/5 hover:text-[#008751]'
+                            }`}
+                          >
+                            {child.icon && <child.icon className={`w-3.5 h-3.5 shrink-0 ${childActive ? 'text-[#008751]' : 'text-[#008751]/60'}`} />}
+                            {child.label}
+                          </Link>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
@@ -291,7 +321,7 @@ export const Navbar = () => {
             {/* ── NAVIGATION ─────────────────────────────────── */}
             <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-0.5">
               {NAV_ITEMS.map((item, idx) => {
-                const active = isActive(item.href);
+                const active = isItemActive(item);
                 const IconComp = item.icon;
                 const open = openDropdown === item.label;
 
@@ -301,7 +331,8 @@ export const Navbar = () => {
                       key={item.href}
                       href={item.href}
                       onClick={handleClose}
-                      className={`flex items-center justify-between px-4 py-3 rounded-xl transition-all duration-150 animate-fade-in-up stagger-${Math.min(idx + 1, 6)} ${
+                      aria-current={active ? 'page' : undefined}
+                      className={`nav-active-line flex items-center justify-between px-4 py-3 rounded-xl transition-all duration-150 animate-fade-in-up stagger-${Math.min(idx + 1, 6)} ${
                         active
                           ? 'bg-[#008751] text-white'
                           : 'text-white/80 hover:bg-white/8 hover:text-white'
@@ -321,7 +352,8 @@ export const Navbar = () => {
                     <button
                       type="button"
                       onClick={() => toggleDropdown(item.label)}
-                      className={`w-full flex items-center justify-between px-4 py-3 rounded-xl transition-all duration-150 ${
+                      aria-current={active ? 'page' : undefined}
+                      className={`nav-active-line w-full flex items-center justify-between px-4 py-3 rounded-xl transition-all duration-150 ${
                         active
                           ? 'bg-[#008751]/30 text-white'
                           : 'text-white/80 hover:bg-white/8 hover:text-white'
@@ -338,12 +370,18 @@ export const Navbar = () => {
                       <div className="mt-0.5 ml-4 pl-3 border-l border-white/10 space-y-0.5 pb-1">
                         {item.children.map((child) => {
                           const ChildIcon = child.icon;
+                          const childActive = isActive(child.href);
                           return (
                             <Link
                               key={child.href}
                               href={child.href}
                               onClick={handleClose}
-                              className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-white/60 hover:text-white hover:bg-white/8 transition-colors animate-slide-in"
+                              aria-current={childActive ? 'page' : undefined}
+                              className={`nav-active-line flex items-center gap-2.5 px-3 py-2.5 rounded-lg transition-colors animate-slide-in ${
+                                childActive
+                                  ? 'bg-[#008751] text-white'
+                                  : 'text-white/60 hover:text-white hover:bg-white/8'
+                              }`}
                             >
                               {ChildIcon && <ChildIcon className="w-3.5 h-3.5 shrink-0 text-[#8cea5a]/60" />}
                               <span className="font-display text-[11px] font-semibold">{child.label}</span>
@@ -358,20 +396,31 @@ export const Navbar = () => {
             </nav>
 
             {/* ── PROCHAIN MATCH (mobile only) ────────────────── */}
-            <div className="mx-3 mb-3 px-4 py-3 rounded-xl border border-white/8 bg-white/5 flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-[9px] font-bold uppercase tracking-widest text-[#8cea5a]">Prochain Match</p>
-                <p className="text-[11px] font-display font-semibold text-white truncate mt-0.5">NFC vs NGAOUNDÉRÉ UNIV FC</p>
-                <p className="text-[10px] text-white/40 font-mono">Dim. 04 Oct • 15h30</p>
+            {clubData?.nextMatch && (
+              <div className="mx-3 mb-3 px-4 py-3 rounded-xl border border-white/8 bg-white/5 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-[9px] font-bold uppercase tracking-widest text-[#8cea5a]">Prochain Match</p>
+                  <p className="text-[11px] font-display font-semibold text-white truncate mt-0.5">
+                    {clubData.nextMatch.homeTeam} vs {clubData.nextMatch.awayTeam}
+                  </p>
+                  <p className="text-[10px] text-white/40 font-mono">
+                    {new Intl.DateTimeFormat('fr-FR', {
+                      dateStyle: 'medium',
+                      ...(clubData.nextMatch.timeKnown === false ? {} : { timeStyle: 'short' as const }),
+                      timeZone: 'Africa/Douala',
+                    }).format(new Date(clubData.nextMatch.date))}
+                    {clubData.nextMatch.timeKnown === false ? ' · 14H' : ''}
+                  </p>
+                </div>
+                <Link
+                  href="/calendrier"
+                  onClick={handleClose}
+                  className="shrink-0 bg-[#8cea5a] text-[#0c130e] text-[9px] font-display font-extrabold uppercase px-3 py-1.5 rounded-lg"
+                >
+                  Calendrier
+                </Link>
               </div>
-              <Link
-                href="/calendrier"
-                onClick={handleClose}
-                className="shrink-0 bg-[#8cea5a] text-[#0c130e] text-[9px] font-display font-extrabold uppercase px-3 py-1.5 rounded-lg"
-              >
-                Billet
-              </Link>
-            </div>
+            )}
 
             {/* ── SIDEBAR FOOTER CTAs ─────────────────────────── */}
             <div className="px-3 pb-5 space-y-2 border-t border-white/8 pt-3">

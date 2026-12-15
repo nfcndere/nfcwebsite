@@ -12,7 +12,8 @@ export const MatchDetail: React.FC<Props> = ({ match }) => {
         <div>
           <h2 className="font-display text-2xl font-bold">{match.homeTeam} vs {match.awayTeam}</h2>
           <div className="text-sm text-gray-500">
-            {new Date(match.date).toLocaleString('fr-FR', { timeZone: 'Africa/Douala' })}
+            {new Date(match.date).toLocaleDateString('fr-FR', { dateStyle: 'long', timeZone: 'Africa/Douala' })}
+            {match.timeKnown === false ? ' · 14H' : ` · ${new Date(match.date).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Douala' })}`}
             {match.stadium && ` — ${match.stadium}`}
           </div>
         </div>

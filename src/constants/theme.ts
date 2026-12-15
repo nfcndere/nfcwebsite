@@ -31,11 +31,9 @@ export const NFC_THEME = {
     fullName: 'Ngaoundéré Football Club',
     shortName: 'NFC',
     nickname: 'L\'Étoile de l\'Adamaoua',
-    founded: 2008,
-    stadium: 'Stade Municipal de Ngaoundéré',
-    capacity: '10 000 Places',
+    stadium: 'Stade Ndoumbé Oumar (Ngaoundéré)',
     city: 'Ngaoundéré, Région de l\'Adamaoua, Cameroun',
-    league: 'Ligue Régionale de l\'Adamaoua',
+    league: 'Super Ligue Régionale Adamaoua',
   },
   navLinks: [
     { href: '/', label: 'ACCUEIL' },

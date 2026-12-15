@@ -2,9 +2,10 @@
 
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { SectionTag } from '@/components/ui/SectionTag';
-import { Player } from '@/types';
+import { Player, StaffMember } from '@/types';
 import { ChevronRight } from 'lucide-react';
 import { useLocalResource } from '@/lib/use-local-resource';
 import { DataState } from '@/components/ui/DataState';
@@ -81,9 +82,34 @@ function PlayerSection({
   );
 }
 
+function StaffSection({ staff }: { staff: StaffMember[] }) {
+  if (staff.length === 0) return null;
+
+  return (
+    <section className="space-y-3 sm:space-y-5">
+      <SectionTag label="Encadrement technique" />
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-6">
+        {staff.map((member) => (
+          <article key={member.id} className="flex items-center gap-4 rounded-xl border border-gray-100 bg-white p-4 shadow-sm">
+            <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full font-display font-extrabold text-white ${member.bgColor === 'green' ? 'bg-[#008751]' : 'bg-[#0c130e]'}`}>
+              {member.initials}
+            </div>
+            <div>
+              <h3 className="font-display font-bold text-gray-900">{member.fullName}</h3>
+              <p className="text-xs font-bold uppercase text-[#008751]">{member.role}</p>
+              <p className="mt-1 text-xs text-gray-500">{member.detail}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export default function EffectifPage() {
   const resource = useLocalResource<(Player & { photoId?: string | null; stats?: Record<string, unknown> | null })[]>('players');
   const { data: overview } = useClubOverview();
+  const staff = overview?.technicalStaff ?? [];
   const players = (resource.data ?? []).map((player) => ({
     ...player,
     photoUrl: player.photoId,
@@ -103,16 +129,35 @@ export default function EffectifPage() {
         tag={`ÉQUIPE PRO • ${overview?.season?.label ? `SAISON ${overview.season.label}` : 'SAISON NON COMMUNIQUÉE'}`}
         title="EFFECTIF"
         titleHighlight="PROFESSIONNEL"
-        description="Retrouvez l'ensemble des joueurs sous contrat et l'encadrement technique du Ngaoundéré Football Club engagés en Ligue Régionale de l'Adamaoua."
-        backgroundImageUrl="https://images.unsplash.com/photo-1574629810360-7efbbe195018?q=80&w=1600&auto=format&fit=crop"
+        description="Retrouvez les joueurs communiqués et l'encadrement technique du Ngaoundéré Football Club pour la Super Ligue Régionale Adamaoua 2026-2027."
+        backgroundImageUrl="/WhatsApp Image 2026-12-15 at 09.36.12.jpeg"
         
       />
 
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 space-y-6 sm:space-y-10 pt-6 sm:pt-8">
+        <section className="grid overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm lg:grid-cols-[1.15fr_.85fr]">
+          <div className="relative min-h-72">
+            <Image
+              src="/WhatsApp Image 2026-12-15 at 09.36.13.jpeg"
+              alt="Groupe du Ngaoundéré FC"
+              fill
+              className="object-cover"
+              sizes="(max-width: 1024px) 100vw, 60vw"
+            />
+          </div>
+          <div className="flex flex-col justify-center p-6 sm:p-8">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-[#008751]">Saison 2026-2027</p>
+            <h2 className="mt-2 font-display text-xl font-extrabold uppercase text-gray-900">Le groupe Vert et Blanc</h2>
+            <p className="mt-3 text-sm leading-7 text-gray-600">
+              Les 18 joueurs communiqués pour la saison sont présentés ci-dessous. Les postes, numéros et statistiques seront complétés dès confirmation officielle.
+            </p>
+          </div>
+        </section>
 
         <DataState status={resource.status} error={resource.error} onRetry={resource.retry} updatedAt={resource.updatedAt} emptyMessage="L'effectif de la saison sera bientôt publié." skeleton={<div className="h-60 animate-pulse rounded-xl bg-white" />}>
           {players.length > 0 ? (
             <section className="space-y-6">
+              <StaffSection staff={staff} />
               {gardiens.length > 0 && <PlayerSection title="Gardiens de but" players={gardiens} cols={3} />}
               {defenseurs.length > 0 && <PlayerSection title="Défenseurs" players={defenseurs} />}
               {milieux.length > 0 && <PlayerSection title="Milieux de terrain" players={milieux} />}
