@@ -13,8 +13,6 @@ import { useClubOverview } from '@/components/providers/ClubOverviewProvider';
 // ─── Page ─────────────────────────────────────────────────────────────────────
 export default function AcademiePage() {
   const [formSubmitted, setFormSubmitted] = useState(false);
-  const [formLoading, setFormLoading] = useState(false);
-  const [formError, setFormError] = useState('');
   const { data: overview } = useClubOverview();
   const [formData, setFormData] = useState({
     nomJoueur: '',
@@ -27,26 +25,9 @@ export default function AcademiePage() {
     description: '',
   });
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setFormLoading(true);
-    setFormError('');
-    try {
-      const response = await fetch('/api/academie', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
-      });
-      if (!response.ok) {
-        const result = await response.json();
-        throw new Error(result.message || result.error || 'Impossible d’enregistrer la candidature.');
-      }
-      setFormSubmitted(true);
-    } catch (error) {
-      setFormError(error instanceof Error ? error.message : 'Impossible de contacter le service.');
-    } finally {
-      setFormLoading(false);
-    }
+    setFormSubmitted(true);
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
@@ -210,14 +191,13 @@ export default function AcademiePage() {
             {formSubmitted ? (
               <div className="bg-[#008751] text-white p-8 rounded-2xl text-center space-y-3">
                 <CheckCircle className="w-12 h-12 text-[color:var(--nfc-yellow)] mx-auto" />
-                <h3 className="font-display text-xl font-bold">CANDIDATURE ENREGISTRÉE !</h3>
+                <h3 className="font-display text-xl font-bold">FORMULAIRE DE DÉMONSTRATION</h3>
                 <p className="text-sm text-emerald-100 leading-relaxed">
-                  Votre candidature a bien été transmise à notre service de détection. Vous serez contacté ultérieurement. Merci de votre confiance !
+                  Le formulaire a été validé localement. Aucune candidature n’a été transmise au club.
                 </p>
               </div>
             ) : (
               <>
-              {formError && <p role="alert" aria-live="polite" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{formError}</p>}
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1">
@@ -275,10 +255,9 @@ export default function AcademiePage() {
 
                 <button
                   type="submit"
-                  disabled={formLoading}
                   className="btn-green w-full py-3.5 text-center text-xs font-bold mt-2 justify-center flex items-center gap-2 rounded-xl shadow-sm disabled:opacity-60"
                 >
-                  {formLoading ? 'ENVOI EN COURS...' : (<>SOUMETTRE MA CANDIDATURE <Send className="w-4 h-4" /></>)}
+                  SOUMETTRE MA CANDIDATURE <Send className="w-4 h-4" />
                 </button>
               </form>
               </>

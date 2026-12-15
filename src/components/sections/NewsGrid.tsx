@@ -3,16 +3,15 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, Newspaper } from 'lucide-react';
-import { useApiResource } from '@/lib/use-api-resource';
+import { useLocalResource } from '@/lib/use-local-resource';
 import { DataState } from '@/components/ui/DataState';
-import { DATA_FRESHNESS_MS } from '@/constants/data-freshness';
 
 interface NewsGridProps {
   articles?: any[];
 }
 
 export default function NewsGrid({ articles }: NewsGridProps) {
-  const resource = useApiResource<any[]>('/api/articles', { staleAfterMs: DATA_FRESHNESS_MS.articles });
+  const resource = useLocalResource<any[]>('articles');
   const items = articles ?? resource.data ?? [];
 
   if (!items || items.length === 0) {

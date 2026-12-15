@@ -6,9 +6,8 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { SectionTag } from '@/components/ui/SectionTag';
 import { Player } from '@/types';
 import { ChevronRight } from 'lucide-react';
-import { useApiResource } from '@/lib/use-api-resource';
+import { useLocalResource } from '@/lib/use-local-resource';
 import { DataState } from '@/components/ui/DataState';
-import { DATA_FRESHNESS_MS } from '@/constants/data-freshness';
 import { useClubOverview } from '@/components/providers/ClubOverviewProvider';
 
 function PlayerCard({ player }: { player: Player }) {
@@ -83,9 +82,7 @@ function PlayerSection({
 }
 
 export default function EffectifPage() {
-  const resource = useApiResource<(Player & { photoId?: string | null; stats?: Record<string, unknown> | null })[]>('/api/players', {
-    staleAfterMs: DATA_FRESHNESS_MS.players,
-  });
+  const resource = useLocalResource<(Player & { photoId?: string | null; stats?: Record<string, unknown> | null })[]>('players');
   const { data: overview } = useClubOverview();
   const players = (resource.data ?? []).map((player) => ({
     ...player,

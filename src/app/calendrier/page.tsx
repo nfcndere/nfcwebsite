@@ -6,10 +6,9 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { SectionTag } from '@/components/ui/SectionTag';
 import { MatchItem } from '@/types';
 import { Calendar, MapPin, Shield, Ticket, X, ChevronRight, Clock, MessageCircle } from 'lucide-react';
-import { useApiResource } from '@/lib/use-api-resource';
+import { useLocalResource } from '@/lib/use-local-resource';
 import { DataState } from '@/components/ui/DataState';
 import { getMatchState } from '@/lib/match-state';
-import { DATA_FRESHNESS_MS } from '@/constants/data-freshness';
 import { useClubOverview } from '@/components/providers/ClubOverviewProvider';
 import { getWhatsAppNumber } from '@/lib/public-links';
 
@@ -135,9 +134,7 @@ function MatchCard({
 
 export default function CalendrierPage() {
   const [filterTab, setFilterTab] = useState<'TOUS' | 'A_VENIR' | 'TERMINES'>('TOUS');
-  const { data: matches = [], status, error, retry, updatedAt } = useApiResource<MatchItem[]>('/api/matches', {
-    staleAfterMs: DATA_FRESHNESS_MS.matches,
-  });
+  const { data: matches = [], status, error, retry, updatedAt } = useLocalResource<MatchItem[]>('matches');
   const [selectedMatch, setSelectedMatch] = useState<MatchItem | null>(null);
   const [isTicketModalOpen, setIsTicketModalOpen] = useState(false);
   const [isResumeModalOpen, setIsResumeModalOpen] = useState(false);

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { ApiStatus } from '@/lib/use-api-resource';
+import type { ResourceStatus } from '@/lib/use-local-resource';
 import { getResourceView } from '@/lib/resource-state';
 
 export function DataState({
@@ -11,7 +11,7 @@ export function DataState({
   onRetry,
   updatedAt,
 }: {
-  status: ApiStatus;
+  status: ResourceStatus;
   children?: ReactNode;
   skeleton?: ReactNode;
   emptyMessage?: string;
