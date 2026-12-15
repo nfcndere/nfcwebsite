@@ -6,19 +6,18 @@ import Image from 'next/image';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Search, Play } from 'lucide-react';
 import VideoPlayer from '@/components/ui/VideoPlayer';
-import { useApiResource } from '@/lib/use-api-resource';
+import { useLocalResource } from '@/lib/use-local-resource';
 import { DataState } from '@/components/ui/DataState';
-import { DATA_FRESHNESS_MS } from '@/constants/data-freshness';
 
 export default function ActualitesPage() {
   const [filterCategory, setFilterCategory] = useState<string>('TOUS');
   const [searchQuery, setSearchQuery] = useState('');
-  const resource = useApiResource<any[]>('/api/articles', { staleAfterMs: DATA_FRESHNESS_MS.articles });
+  const resource = useLocalResource<any[]>('articles');
   const articles = (resource.data ?? []).map((item) => ({
     ...item,
     summary: item.summary || (item.content ? `${item.content.substring(0, 150)}…` : ''),
-    coverImage: item.cover?.url ?? null,
-    author: item.author?.name ?? null,
+    coverImage: item.coverImage ?? item.cover?.url ?? null,
+    author: typeof item.author === 'string' ? item.author : item.author?.name ?? null,
     createdAt: item.publishedAt ?? item.createdAt,
   }));
 

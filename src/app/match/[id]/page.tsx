@@ -1,26 +1,10 @@
 import { notFound } from 'next/navigation';
-import prisma from '@/lib/prisma';
-import { NOT_DELETED } from '@/lib/soft-delete';
+import { mockMatches } from '@/lib/mock-data';
 import { MatchDetail } from '@/components/match/MatchDetail';
-import type { MatchItem } from '@/types';
-
-export const dynamic = 'force-dynamic';
 
 export default async function MatchPage({ params }: { params: { id: string } }) {
-  const record = await prisma.match.findFirst({ where: { id: params.id, ...NOT_DELETED } });
-  if (!record) notFound();
-  const match: MatchItem = {
-    id: record.id,
-    homeTeam: record.homeTeam,
-    awayTeam: record.awayTeam,
-    homeScore: record.homeScore,
-    awayScore: record.awayScore,
-    date: record.date.toISOString(),
-    stadium: record.stadium,
-    competition: record.competition,
-    status: record.status as MatchItem['status'],
-    summary: record.summary ?? undefined,
-  };
+  const match = mockMatches.find((item) => item.id === params.id);
+  if (!match) notFound();
 
   return (
     <div className="py-8 sm:py-12">

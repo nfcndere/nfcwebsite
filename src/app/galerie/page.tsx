@@ -5,15 +5,13 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { SectionTag } from '@/components/ui/SectionTag';
 import { MediaItem } from '@/types';
 import { Image as ImageIcon, Video, Maximize2, CloudUpload, X, Play } from 'lucide-react';
-import Image from 'next/image';
-import { useApiResource } from '@/lib/use-api-resource';
+import { useLocalResource } from '@/lib/use-local-resource';
 import { DataState } from '@/components/ui/DataState';
-import { DATA_FRESHNESS_MS } from '@/constants/data-freshness';
 
 export default function GaleriePage() {
   const [filterAlbum, setFilterAlbum] = useState<string>('TOUS');
   const [selectedMedia, setSelectedMedia] = useState<MediaItem | null>(null);
-  const resource = useApiResource<any[]>('/api/galerie', { staleAfterMs: DATA_FRESHNESS_MS.media });
+  const resource = useLocalResource<any[]>('gallery');
   const mediaList: MediaItem[] = (resource.data ?? []).map((item) => ({
     id: item.id,
     url: item.url,
@@ -120,11 +118,11 @@ export default function GaleriePage() {
               <CloudUpload className="w-4 h-4 sm:w-5 sm:h-5 text-[#008751]" />
             </div>
             <div>
-              <h4 className="font-display font-bold text-gray-900 text-xs sm:text-sm">HÉBERGEMENT MÉDIAS VIA CLOUDINARY</h4>
-              <p className="text-[11px] text-gray-500 mt-0.5">Images et vidéos optimisées et délivrées à haute vitesse via CDN.</p>
+              <h4 className="font-display font-bold text-gray-900 text-xs sm:text-sm">MÉDIAS DU NGAOUNDÉRÉ FC</h4>
+              <p className="text-[11px] text-gray-500 mt-0.5">Photos locales du club, de son stade et de son académie.</p>
             </div>
           </div>
-          <span className="badge-category badge-outline text-[9px] shrink-0">Cloudinary CDN</span>
+          <span className="badge-category badge-outline text-[9px] shrink-0">Galerie locale</span>
         </div>
 
       </div>

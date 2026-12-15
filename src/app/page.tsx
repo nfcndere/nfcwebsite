@@ -43,7 +43,6 @@ export default function HomePage() {
   const [email, setEmail] = useState('');
   const [newsletterSent, setNewsletterSent] = useState(false);
   const [newsletterMessage, setNewsletterMessage] = useState('');
-  const [newsletterLoading, setNewsletterLoading] = useState(false);
   const [isPartenaireModalOpen, setIsPartenaireModalOpen] = useState(false);
 
   // Formulaire partenaire
@@ -56,28 +55,14 @@ export default function HomePage() {
     message: '',
   });
 
-  // Newsletter — sauvegarde en BD via API
-  const handleNewsletter = async (e: React.FormEvent) => {
+  // Newsletter — confirmation locale de démonstration
+  const handleNewsletter = (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) return;
-    setNewsletterLoading(true);
-    try {
-      const response = await fetch('/api/newsletter', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.message || 'Inscription impossible pour le moment.');
-      setNewsletterSent(true);
-      setNewsletterMessage(result.message || 'Votre inscription à la newsletter est prise en compte.');
-      setEmail('');
-      window.setTimeout(() => setNewsletterSent(false), 5000);
-    } catch {
-      window.alert('Impossible de vous inscrire à la newsletter. Veuillez réessayer.');
-    } finally {
-      setNewsletterLoading(false);
-    }
+    setNewsletterSent(true);
+    setNewsletterMessage('Simulation locale : aucune adresse n’a été transmise.');
+    setEmail('');
+    window.setTimeout(() => setNewsletterSent(false), 5000);
   };
 
   // Soumission partenaire — redirige vers WhatsApp
@@ -302,10 +287,9 @@ export default function HomePage() {
                   />
                   <button
                     type="submit"
-                    disabled={newsletterLoading}
-                    className="bg-[color:var(--nfc-yellow)] hover:bg-[#ebd234] text-[#0c130e] font-display font-extrabold text-xs px-6 py-3 rounded-xl uppercase tracking-wider transition-colors disabled:opacity-60 shrink-0 flex items-center justify-center gap-1.5 shadow-sm"
+                    className="bg-[color:var(--nfc-yellow)] hover:bg-[#ebd234] text-[#0c130e] font-display font-extrabold text-xs px-6 py-3 rounded-xl uppercase tracking-wider transition-colors shrink-0 flex items-center justify-center gap-1.5 shadow-sm"
                   >
-                    <span>{newsletterLoading ? 'ENVOI...' : "M'INSCRIRE"}</span>
+                    <span>M&apos;INSCRIRE</span>
                     <Send className="w-3.5 h-3.5" />
                   </button>
                 </form>

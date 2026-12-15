@@ -1,9 +1,8 @@
 'use client';
 
 import { DataState } from '@/components/ui/DataState';
-import { DATA_FRESHNESS_MS } from '@/constants/data-freshness';
 import { getSafeExternalUrl } from '@/lib/public-links';
-import { useApiResource } from '@/lib/use-api-resource';
+import { useLocalResource } from '@/lib/use-local-resource';
 
 type Partner = {
   id: string;
@@ -13,9 +12,7 @@ type Partner = {
 };
 
 export default function Partners() {
-  const resource = useApiResource<Partner[]>('/api/partners', {
-    staleAfterMs: DATA_FRESHNESS_MS.partners,
-  });
+  const resource = useLocalResource<Partner[]>('partners');
 
   return (
     <section className="bg-white py-16 sm:py-20 lg:py-24">

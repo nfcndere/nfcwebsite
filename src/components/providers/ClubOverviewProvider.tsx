@@ -1,10 +1,9 @@
 'use client';
 
-import { createContext, useCallback, useContext, type ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import type { MatchItem, StandingItem } from '@/types';
-import { useApiResource } from '@/lib/use-api-resource';
-import type { ApiStatus } from '@/lib/use-api-resource';
-import { DATA_FRESHNESS_MS } from '@/constants/data-freshness';
+import { MOCK_UPDATED_AT, mockClubOverview } from '@/lib/mock-data';
+import type { ResourceStatus } from '@/lib/use-local-resource';
 
 type StandingResponse = {
   season: { id: string; label: string } | null;
@@ -20,11 +19,11 @@ type ClubExtras = {
 type ClubOverview = StandingResponse & ClubExtras;
 type ClubOverviewValue = {
   data: ClubOverview | null;
-  status: ApiStatus;
+  status: ResourceStatus;
   error: string | null;
   updatedAt: string | null;
   retry: () => void;
-  matchStatus: ApiStatus;
+  matchStatus: ResourceStatus;
   matchError: string | null;
   matchUpdatedAt: string | null;
 };
@@ -32,35 +31,15 @@ type ClubOverviewValue = {
 const ClubOverviewContext = createContext<ClubOverviewValue | null>(null);
 
 export function ClubOverviewProvider({ children }: { children: ReactNode }) {
-  const standings = useApiResource<StandingResponse>('/api/standings', {
-    staleAfterMs: DATA_FRESHNESS_MS.standings,
-    retry: 1,
-    timeoutMs: 10_000,
-  });
-  const extras = useApiResource<ClubExtras>('/api/club-overview', {
-    staleAfterMs: DATA_FRESHNESS_MS.matches,
-    retry: 1,
-    timeoutMs: 10_000,
-  });
-  const retry = useCallback(() => {
-    standings.retry();
-    extras.retry();
-  }, [standings.retry, extras.retry]);
   const value: ClubOverviewValue = {
-    data: standings.data || extras.data ? {
-      season: standings.data?.season ?? null,
-      nfc: standings.data?.nfc ?? null,
-      nextMatch: extras.data?.nextMatch ?? null,
-      liveMatch: extras.data?.liveMatch ?? null,
-      settings: extras.data?.settings ?? {},
-    } : null,
-    status: standings.status,
-    error: standings.error,
-    updatedAt: standings.updatedAt,
-    retry,
-    matchStatus: extras.status,
-    matchError: extras.error,
-    matchUpdatedAt: extras.updatedAt,
+    data: mockClubOverview,
+    status: 'ok',
+    error: null,
+    updatedAt: MOCK_UPDATED_AT,
+    retry: () => {},
+    matchStatus: 'ok',
+    matchError: null,
+    matchUpdatedAt: MOCK_UPDATED_AT,
   };
   return <ClubOverviewContext.Provider value={value}>{children}</ClubOverviewContext.Provider>;
 }

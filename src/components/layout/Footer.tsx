@@ -10,30 +10,16 @@ import { getSafeExternalUrl } from '@/lib/public-links';
 export default function Footer() {
   const { data } = useClubOverview();
   const [newsletterEmail, setNewsletterEmail] = useState('');
-  const [newsletterState, setNewsletterState] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [newsletterSubmitted, setNewsletterSubmitted] = useState(false);
   const [newsletterMessage, setNewsletterMessage] = useState('');
   const facebookUrl = getSafeExternalUrl(data?.settings.facebookUrl || process.env.NEXT_PUBLIC_FACEBOOK_URL);
 
-  const handleNewsletterSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const handleNewsletterSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!newsletterEmail.trim()) return;
-    setNewsletterState('loading');
-    setNewsletterMessage('');
-    try {
-      const response = await fetch('/api/newsletter', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: newsletterEmail }),
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.message || result.error || 'Inscription impossible.');
-      setNewsletterState('success');
-      setNewsletterMessage(result.message || 'Inscription enregistrée.');
-      setNewsletterEmail('');
-    } catch (error) {
-      setNewsletterState('error');
-      setNewsletterMessage(error instanceof Error ? error.message : 'Impossible de contacter le service newsletter.');
-    }
+    setNewsletterSubmitted(true);
+    setNewsletterMessage('Simulation locale : aucune adresse n’a été transmise.');
+    setNewsletterEmail('');
   };
 
   const footerLinks = {
@@ -117,10 +103,9 @@ export default function Footer() {
 
               <button
                 type="submit"
-                disabled={newsletterState === 'loading'}
                 className="whitespace-nowrap rounded-lg bg-[color:var(--nfc-yellow)] px-6 py-3 text-xs font-display font-extrabold uppercase tracking-[0.18em] text-[color:var(--nfc-dark)] transition-all duration-200 hover:scale-[1.02] hover:bg-[color:var(--nfc-yellow-hover)]"
               >
-                {newsletterState === 'loading' ? 'Envoi…' : "S'abonner"}
+                S&apos;abonner
               </button>
             </form>
 
@@ -132,8 +117,8 @@ export default function Footer() {
             </div>
 
             {newsletterMessage && (
-              <div role={newsletterState === 'error' ? 'alert' : 'status'} aria-live="polite" className="mt-4 inline-flex items-center gap-2 rounded-md border border-[color:var(--nfc-yellow)]/30 bg-[color:var(--nfc-yellow)]/10 px-3 py-2 text-[11px] font-medium text-[color:var(--nfc-yellow)]">
-                {newsletterState !== 'error' && <CheckCircle2 className="h-4 w-4" />}
+              <div role="status" aria-live="polite" className="mt-4 inline-flex items-center gap-2 rounded-md border border-[color:var(--nfc-yellow)]/30 bg-[color:var(--nfc-yellow)]/10 px-3 py-2 text-[11px] font-medium text-[color:var(--nfc-yellow)]">
+                {newsletterSubmitted && <CheckCircle2 className="h-4 w-4" />}
                 {newsletterMessage}
               </div>
             )}
